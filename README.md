@@ -1,162 +1,131 @@
 # 📄 RAG Document Q&A System
 
-A Retrieval-Augmented Generation (RAG) application that allows users to upload PDF documents, ask questions about their content, and receive context-based AI answers with source citations.
+A Retrieval-Augmented Generation (RAG) application that allows users to upload PDF documents, ask questions about their contents, and receive AI-generated answers grounded in the document with source citations.
 
-Built using **Python, Streamlit, ChromaDB, and Google's Gemini API**, this project demonstrates how Large Language Models (LLMs), vector databases, and semantic retrieval can work together to build an intelligent document question-answering system.
+Built using **Python, Streamlit, ChromaDB, Google Gemini API, and PyPDF**, this project demonstrates document processing, semantic retrieval, vector storage, and context-aware AI question answering.
 
----
+## 🌐 Live Demo
 
-## 🚀 Features
+[**Launch RAG Document Q&A Application**](https://rag-document-app-jlfkcamdxgyvgpwwubzwyf.streamlit.app/)
 
-- **PDF Document Upload:** Upload PDF files and extract their text for processing.
-- **Text Chunking:** Divide extracted text into smaller, overlapping chunks while preserving page information.
-- **Vector Database:** Store document chunks in ChromaDB for efficient similarity-based retrieval.
-- **Semantic Search:** Retrieve the most relevant document sections based on user questions.
-- **AI-Powered Answers:** Use Google's Gemini API to generate answers using retrieved document context.
-- **Source Citations:** Include references to the original document and page numbers.
-- **Context-Aware Responses:** Instruct the model to answer only from the provided context and acknowledge when information is unavailable.
-- **Persistent Storage:** Maintain document embeddings using ChromaDB's local persistent storage.
-- **Evaluation Script:** Evaluate question-answering responses using keyword-based test cases.
+## ✨ Features
 
----
+- **PDF Upload:** Upload PDF documents and extract their text.
+- **Text Extraction:** Extract content page by page while preserving source information.
+- **Text Chunking:** Divide extracted text into manageable chunks with overlapping content.
+- **Vector Database:** Store document chunks using ChromaDB.
+- **Semantic Search:** Retrieve relevant document sections based on user questions.
+- **AI-Powered Answers:** Generate answers using Google's Gemini API.
+- **Source Citations:** Associate retrieved information with original document names and page numbers.
+- **Context-Grounded Responses:** Instruct Gemini to answer using retrieved context and acknowledge when information is unavailable.
+- **Persistent Vector Storage:** Maintain indexed document data using ChromaDB's local persistent storage.
 
-## 🛠️ Technology Stack
+## 🛠️ Tech Stack
 
 | Technology | Purpose |
 |---|---|
 | Python | Core application logic |
-| Streamlit | Interactive web interface |
-| ChromaDB | Vector database and similarity search |
-| Google Gemini API | AI-powered answer generation |
-| Google Gen AI SDK | Gemini API integration |
+| Streamlit | Web interface |
+| ChromaDB | Vector storage and similarity search |
+| Google Gemini API | AI answer generation |
+| Google Gen AI SDK | Gemini integration |
 | PyPDF | PDF text extraction |
-
----
 
 ## 🏗️ System Architecture
 
-The application follows a Retrieval-Augmented Generation (RAG) pipeline.
-
 ```text
-             USER
-               |
-               v
-       Upload PDF Document
-               |
-               v
+          PDF DOCUMENT
+                |
+                v
         PDF Text Extraction
-               |
-               v
-          Text Chunking
-       (500 characters)
-        (100 overlap)
-               |
-               v
-       ChromaDB Vector Store
-               |
-               |
-       User Enters Question
-               |
-               v
-       Semantic Similarity Search
-               |
-               v
-      Retrieve Top 4 Chunks
-               |
-               v
-       Build Context + Sources
-               |
-               v
-        Google Gemini API
-               |
-               v
+                |
+                v
+           Text Chunking
+        (500 characters)
+         (100 overlap)
+                |
+                v
+         ChromaDB Storage
+                |
+                |
+          User Question
+                |
+                v
+        Similarity Search
+                |
+                v
+        Retrieve Top 4 Chunks
+                |
+                v
+       Build Context and Sources
+                |
+                v
+         Google Gemini API
+                |
+                v
        Context-Based Answer
-               |
-               v
-       Answer with Citations
+                |
+                v
+        Answer with Citations
 ```
-
----
 
 ## ⚙️ How It Works
 
-### 1. PDF Processing
-Users upload PDF documents through the Streamlit interface. PyPDF extracts text from individual pages while retaining their page numbers.
+### 1. Document Ingestion
+Users upload PDF documents. PyPDF extracts text from individual pages while maintaining page information.
 
 ### 2. Text Chunking
-Extracted text is divided into smaller chunks to make document retrieval more effective.
-
-Current configuration:
+Extracted text is divided into smaller chunks to improve retrieval.
 
 - Chunk size: 500 characters
 - Chunk overlap: 100 characters
-- Chunking is performed separately for each PDF page.
+- Page-aware processing
 
 ### 3. Vector Storage
-Document chunks and their associated metadata are stored in ChromaDB.
-
-The metadata includes:
-- Original document name
-- PDF page number
-
-ChromaDB handles the default embedding and vector similarity search functionality.
+The processed chunks are stored in a persistent ChromaDB collection along with document names and page metadata.
 
 ### 4. Semantic Retrieval
-When a user submits a question, the system searches the vector database and retrieves the four most relevant document chunks.
+When a question is submitted, ChromaDB retrieves the four most relevant document chunks using similarity search.
 
 ### 5. Answer Generation
-The retrieved content is passed to Google's Gemini API as context.
+The retrieved chunks are passed to Google Gemini as context. The model generates an answer based on the available document information.
 
-The model is instructed to:
-- Answer using only the retrieved context.
-- Include source references in its answers.
-- State when the requested information is not available in the context.
-
-### 6. Source Citations
-Retrieved document metadata is used to associate answers with their original PDF documents and page numbers.
-
----
+### 6. Source Attribution
+The application retains document and page metadata to identify the sources used for answering questions.
 
 ## 📂 Project Structure
 
 ```text
 rag-document-qa/
 │
-├── app.py             # Streamlit application
-├── rag.py             # RAG pipeline and retrieval logic
-├── eval.py            # Evaluation script
-├── evalset.json       # Evaluation dataset (create separately)
-├── requirements.txt   # Python dependencies
-├── README.md          # Project documentation
+├── app.py              # Streamlit application
+├── rag.py              # RAG pipeline and retrieval logic
+├── eval.py             # Evaluation script
+├── requirements.txt    # Python dependencies
+├── README.md           # Project documentation
 │
-└── db/                # Local ChromaDB persistent storage
+└── db/                 # Local ChromaDB storage
 ```
 
-**Note:** The `evalset.json` file and `db/` directory are runtime/local data and are not included in the current repository file listing.
-
----
+The `db/` directory is created locally when the application stores document embeddings. `evalset.json` must be created separately to run the evaluation script.
 
 ## 💻 Installation and Setup
 
 ### Prerequisites
 
 - Python 3.9 or later
-- pip package manager
+- Git
 - Google Gemini API key
 
-### Step 1: Clone the Repository
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/puff9808-ctrl/rag-document-qa.git
-```
 
-### Step 2: Navigate to the Project
-
-```bash
 cd rag-document-qa
 ```
 
-### Step 3: Create a Virtual Environment
+### 2. Create a Virtual Environment
 
 **Windows:**
 
@@ -172,17 +141,15 @@ python3 -m venv venv
 source venv/bin/activate
 ```
 
-### Step 4: Install Dependencies
+### 3. Install Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### Step 5: Configure Gemini API Key
+### 4. Configure Gemini API Key
 
-Obtain an API key from Google AI Studio:
-
-https://aistudio.google.com/apikey
+Get your API key from [Google AI Studio](https://aistudio.google.com/apikey).
 
 **Windows PowerShell:**
 
@@ -196,115 +163,78 @@ $env:GEMINI_API_KEY="YOUR_API_KEY"
 export GEMINI_API_KEY="YOUR_API_KEY"
 ```
 
-Replace `YOUR_API_KEY` with your actual API key.
-
-### Step 6: Run the Application
+### 5. Run the Application
 
 ```bash
 streamlit run app.py
 ```
 
-The application will start locally. Open the URL displayed in your terminal, usually:
+Open the local application:
 
 ```text
 http://localhost:8501
 ```
 
----
-
 ## 🧪 Evaluation
 
-The project includes an evaluation script (`eval.py`) to test the question-answering functionality.
+The repository includes an evaluation script to test question-answering responses against expected keywords.
 
-### Step 1: Create an Evaluation Dataset
-
-Create an `evalset.json` file in the project root directory.
-
-Example:
+Create an `evalset.json` file:
 
 ```json
 [
   {
-    "q": "What is the main objective of this document?",
-    "keywords": ["objective", "document"]
+    "q": "What is the main topic?",
+    "keywords": ["topic", "information"]
   },
   {
-    "q": "What are the major findings?",
+    "q": "What are the main findings?",
     "keywords": ["findings", "results"]
   }
 ]
 ```
 
-### Step 2: Run Evaluation
+Run the evaluation:
 
 ```bash
 python eval.py
 ```
 
-### Step 3: View Results
+The evaluation script checks whether all specified keywords appear in each generated answer and reports the resulting keyword-match percentage.
 
-The script checks whether all expected keywords appear in each generated answer.
+**Note:** This is a basic keyword-based evaluation, not a comprehensive measure of answer quality or retrieval accuracy.
 
-Example output:
-
-```text
-PASS - What is the main objective of this document?
-FAIL - What are the major findings?
-
-Accuracy: 1/2 = 50%
-```
-
-**Note:** This is a simple keyword-based evaluation, not a comprehensive measure of RAG accuracy or answer quality.
-
----
-
-## 🔐 Security and Configuration
+## 🔐 Security
 
 - Keep your Gemini API key private.
-- Do not upload API keys or `.env` files containing secrets to GitHub.
-- Add local databases and virtual environments to `.gitignore`.
-- Avoid uploading confidential documents to external AI services.
+- Never commit API keys or sensitive credentials to GitHub.
+- Avoid uploading confidential documents to externally hosted AI services.
 
----
+## 🚀 Future Improvements
 
-## 🔮 Future Improvements
-
-Potential enhancements for future versions:
-
-- Support for multiple document formats such as DOCX and TXT.
-- Improved chunking strategies.
-- Advanced embedding models.
+- Support for DOCX and TXT documents.
+- Improved chunking and retrieval strategies.
 - Hybrid search combining keyword and semantic retrieval.
-- Conversation history and multi-turn question answering.
-- More detailed retrieval and answer-quality evaluation.
-- Improved document management and deletion functionality.
-- Support for additional LLM providers.
+- Multi-turn conversational question answering.
+- Advanced RAG evaluation metrics.
+- Improved document management and deletion.
 
----
+## 🎯 Key Learning Outcomes
 
-## 🎯 Learning Outcomes
-
-This project demonstrates practical implementation of:
-
-- Retrieval-Augmented Generation (RAG).
-- Large Language Model integration.
-- PDF text extraction and preprocessing.
-- Text chunking and metadata management.
-- Vector databases and semantic search.
-- Prompt engineering and context-grounded generation.
-- AI application development using Streamlit.
-- Basic evaluation of AI-generated responses.
-
----
+- Retrieval-Augmented Generation (RAG)
+- Large Language Model integration
+- PDF processing and text extraction
+- Text chunking and metadata management
+- Vector databases and semantic search
+- Prompt engineering
+- AI application development using Streamlit
 
 ## 👨‍💻 Author
 
 **Bhukya Gowtham Naik**
 
-- GitHub: https://github.com/puff9808-ctrl
+[GitHub Profile](https://github.com/puff9808-ctrl)
 
 ---
 
 ⭐ If you find this project useful, consider giving the repository a star.
-
-**License:** No license has currently been specified for this repository.
